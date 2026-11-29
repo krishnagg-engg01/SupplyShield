@@ -2,7 +2,7 @@
 
 For someone who just wants to **run and demonstrate** the project on Windows. Everything here uses **Command Prompt (CMD)**. A PowerShell appendix is at the end. Full detail: [DEPLOYMENT.md](DEPLOYMENT.md) and [README.md](README.md).
 
-> **Honesty box.** The bundled data is **synthetic** (invented). Demo mode proves the app works; Exasol mode proves the Exasol integration works — neither describes a real company. Say "connected to Exasol" only when the pill is **green** and you have done the checks in Part 4.
+> **Honesty box.** The bundled data is **synthetic** (invented). Demo mode proves the app works; Exasol mode proves the Exasol integration works — neither describes a real company. Say "connected to Exasol" only when the pill is **green** and you have done the checks in Part 4. The original Exasol database was connected to and tested during Exasol ExaThon India 2026. That instance is currently inactive. Part 4 explains how to verify the integration against a new database.
 
 Expected outputs below are what the project's code prints. Items marked *(unverified on Windows)* were not run on a Windows machine while writing this guide.
 
@@ -32,7 +32,7 @@ Created .env from .env.example. Demo mode needs no changes to it. For Exasol mod
 Setup complete. Next: run  run_app.bat   - edit .env first only if you want Exasol mode.
 ```
 
-## Part 2 — Run the DEMO (no Exasol, no internet needed)
+## Part 2 — Run the DEMO (no Exasol or internet required after installation)
 
 ```bat
 cd /d C:\path\to\supplyshield
@@ -51,7 +51,9 @@ Leave this window open. The warning is normal — this is a local demo server.
 **Browser URL:** <http://127.0.0.1:5000> (if "can't connect", wait 2 seconds and refresh).
 
 ### Enter demo mode
-You see **"Choose a data source"** with a note *"Exasol is not configured yet."* Click **Explore with SYNTHETIC demo data**.
+If Exasol credentials are not configured, the app displays
+the data-source selection screen. If valid Exasol credentials
+are configured, the app may start directly in Exasol mode.
 
 **You are in demo mode when:** the top-right pill is amber **SYNTHETIC DEMO DATA**, and a banner reads *"SYNTHETIC DEMO MODE — all figures come from invented data… Nothing on this screen was read from Exasol."*
 
@@ -106,6 +108,8 @@ You need an Exasol database (SaaS or Personal). For **Exasol SaaS**: the databas
    EXASOL_DSN=<connection-string>:8563
    EXASOL_USER=<user name>
    EXASOL_PASSWORD=<personal access token or password>
+   EXASOL_SCHEMA=SUPPLYSHIELD
+   EXASOL_VALIDATE_CERT=true
    ```
    Save and close Notepad.
 2. Activate the environment and create the schema, tables, views:
@@ -144,7 +148,12 @@ If you cannot tick all four, **do not say Exasol is connected.** See the table b
 ```bat
 run_tests.bat
 ```
-Expected end: `Ran 98 tests in ...s` then `OK (skipped=3)`. The 3 skipped tests need a live database; to run them: `set RUN_EXASOL_INTEGRATION=1` then `python -m unittest tests.test_integration_exasol -v`.
+Expected end: `Ran 98 tests in ...s` then
+`OK (skipped=3)`.
+
+The three skipped tests require a live Exasol database.
+Their being skipped does not mean they passed against Exasol.
+To execute them against a configured database:
 
 ## Quick fixes
 
