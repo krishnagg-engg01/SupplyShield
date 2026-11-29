@@ -69,7 +69,11 @@ Based on Exasol's SaaS documentation for connecting client tools:
 6. TLS is on by default (`EXASOL_ENCRYPTION=true`) and SaaS requires it. If you get a certificate error, put the **certificate fingerprint** into the DSN: `host/FINGERPRINT:8563`. As a last resort for development only, set `EXASOL_VALIDATE_CERT=false`.
 7. The user needs rights to **create a schema, tables and views** and to **insert, update and delete** rows.
 
-> **Unverified:** the app passes the token as the *password* to PyExasol, which matches Exasol's documented "user name + PAT as password" for SQL clients. This has **not been tested** against a SaaS database here. PyExasol also offers a separate `refresh_token` login for SaaS, which this app does not use. If your database rejects the PAT-as-password login, adding token support to `supplyshield/db.py` would be required.
+> **Testing note:** The application uses the Exasol personal access token
+> as the password passed to PyExasol. This authentication method was
+> tested against the original Exasol database during ExaThon.
+> The original instance is currently inactive, so this setup should
+> be retested against a new SaaS database before relying on it.
 
 ### 3b. Exasol Personal
 Use the host/IP, port, user and password from your instance's connection details.
@@ -197,7 +201,7 @@ Work that would be required before a real deployment:
 | Secrets | `.env` file on disk | A secrets manager or protected environment variables; rotation of the token/password |
 | Data | Synthetic only; no import pipeline | Real ERP/WMS/TMS data integration, validation, refresh scheduling, data-quality checks |
 | Operations | Console logging only | Structured logs, monitoring and alerting, backups of `SCENARIO_RUNS` / `RECOVERY_OPTIONS`, a restart policy |
-| Quality | 98 unit tests with test doubles; 3 live tests, never run by the author of this guide | Run the integration tests in a staging environment; load and security testing; dependency pinning (`requirements.txt` uses minimum versions only) |
+| Quality | 98 unit tests with test doubles; 3 Exasol integration tests | Unit tests passed in the documented Linux environment. Exasol integration tests were verified during ExaThon. Re-run both in the current environment before a new release. |
 | Model | Planning assumptions in `config.py`, no forecasts | Calibrate assumptions with real operations data; business sign-off on thresholds |
 | Exasol SaaS | PAT passed as password; not verified | Confirm authentication on your database; consider PAT/refresh-token handling and expiry |
 
@@ -213,6 +217,7 @@ Until that work is done, keep the app bound to `127.0.0.1` and use it for demons
 | `.env` edits not applied without restart | **Run — confirmed**; documented, UI hint corrected |
 | `setup_windows.bat`, `run_app.bat`, `run_tests.bat`, `.venv\Scripts\activate`, `netstat`/`taskkill` | **Unverified** (no Windows machine; the `.bat` files were converted to Windows line endings) |
 | `pip install -r requirements.txt` | **Unverified** (no network in the authoring sandbox; `pyexasol` was not installed there) |
-| Connection to any Exasol database (SaaS or Personal) | **Unverified** |
-| `init_db.py`, `seed_db.py`, `sql\01_schema.sql`, `sql\02_views.sql` executing on Exasol | **Unverified** (the printed "21 statements" and row counts were computed from the files and the generator, not from a database) |
-| Live reads/writes (`SCENARIO_RUNS`, `RECOVERY_OPTIONS`) and the 3 integration tests | **Unverified** |
+| Connection to the original Exasol database | **Verified during Exasol ExaThon India 2026; the original database instance is now inactive, so current connectivity has not been reverified** |
+| `init_db.py`, `seed_db.py`, `01_schema.sql` and `02_views.sql` | **Verified during ExaThon India 2026** |
+| Live reads/writes (`SCENARIO_RUNS`, `RECOVERY_OPTIONS`) | **Verified during ExaThon India 2026** |
+| 3 Exasol integration tests | **Verified during ExaThon India 2026** |
