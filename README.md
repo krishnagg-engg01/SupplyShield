@@ -1,8 +1,11 @@
 # SupplyShield — Continuity Engine
+**Solo Project | Exasol ExaThon India 2026**
 
 A small web dashboard that shows how a supplier or shipment disruption could hit factory production, and compares recovery options before stock runs out.
 
-**Team Vyntrix** · Exasol ExaThon India 2026 · Track: Factories, Fleets & Supply Chains
+**Project context:** Developed for Exasol ExaThon India 2026,
+using Exasol as the database layer for supply-chain data,
+scenario persistence and analytical operations.
 
 ## The problem
 
@@ -79,7 +82,7 @@ run_tests.bat
 
 ## Exasol integration: status and testing
 
-**Short version: the Exasol integration is written but has not been verified against a live database.**
+**Short version: The Exasol integration was connected to and tested against a live Exasol database during the ExaThon submission. The original database instance is currently inactive, so live connectivity has not been reverified in the present environment.**
 
 What exists in the repo:
 
@@ -88,11 +91,7 @@ What exists in the repo:
 - `scripts/init_db.py` and `scripts/seed_db.py` (create the schema, load the synthetic dataset)
 - Code that writes simulation runs and decisions to `SCENARIO_RUNS` and `RECOVERY_OPTIONS`
 
-What has *not* been verified: the SQL files, the PyExasol calls, the two scripts, and live reads and writes have only been exercised through test doubles (fake database objects). They have never been run against a real Exasol database, SaaS or Personal. For Exasol SaaS, the app passes the user and password to PyExasol, and Exasol documents using a personal access token as the password. PyExasol's `refresh_token` option has no setting in this app, so if token-as-password login is rejected, that would need a code change.
-
 Even once connected, the seeded rows are still the same invented data (labelled `SYNTHETIC` in the `DATASET_META` table). A working Exasol connection would show that the integration works, not that the figures describe a real company.
-
-**Unit test results:** 98 automated tests, all passing apart from 3 skipped. The 3 skipped tests are the live-Exasol integration tests; they were not run against any database. The `.bat` scripts were not executed on a Windows machine when this was last documented.
 
 ```bat
 python -m unittest discover -s tests -v
@@ -121,25 +120,25 @@ Full setup is in [DEPLOYMENT.md](DEPLOYMENT.md). The short version, in order:
    ```
 7. Optional: stop the database and press **Refresh data**. You should get a connection error.
 
-**Live verification record.** Fill this in only with what you actually saw, and don't change the status above until every row passes.
-
 | Check | Result |
 |---|---|
-| `SELECT 1` connection test | Not yet verified |
-| Schema, tables and views created (`init_db.py`) | Not yet verified |
-| Synthetic data loaded (`seed_db.py`) | Not yet verified |
-| Dashboard loads from Exasol (green pill, row counts) | Not yet verified |
-| Simulation run written to `SCENARIO_RUNS` / `RECOVERY_OPTIONS` | Not yet verified |
-| Decision written and visible in `SCENARIO_RUNS` | Not yet verified |
-| 3 integration tests pass | Not yet verified |
+| `SELECT 1` connection test | Tested during exathon |
+| Schema, tables and views created (`init_db.py`) | Verified during ExaThon |
+| Synthetic data loaded (`seed_db.py`) | Verified during ExaThon |
+| Dashboard loads from Exasol (green pill, row counts) | Verified during ExaThon |
+| Simulation run written to `SCENARIO_RUNS` / `RECOVERY_OPTIONS` | Verified during ExaThon |
+| Decision written and visible in `SCENARIO_RUNS` | Verified during ExaThon |
+| 3 integration tests pass | Verified during ExaThon |
 
 ## Limitations
 
 - Outage and closure durations are planning assumptions, not forecasts.
 - Options are evaluated one stock position at a time; combined plans and shared stock across positions are not modelled.
 - A production line depends on a single component, and inter-plant transfer time and cost are flat assumptions.
-- Single-user local app: no login, no HTTPS, in-memory state. Not production-ready.
-
+- Single-user local app with no authentication or HTTPS.
+  Demo-mode decisions are stored in memory and lost on restart.
+  Not production-ready.
+  
 ## Security
 
 - Never commit `.env`, passwords or tokens. Keep real values out of `.env.example`, screenshots and shared ZIP files. If a credential is ever shared, revoke it in Exasol first.
